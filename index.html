@@ -5,26 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
   <title>사장님 통합 웹 허브 — 화장품 · 남자옷 · 게임 · 데일리</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230866FF'/%3E%3Cpath d='M9 8v16M23 8v16M9 16h14' stroke='white' stroke-width='3'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23000000'/%3E%3Cpath d='M9 8v16M23 8v16M9 16h14' stroke='white' stroke-width='3'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #F0F2F5;
+      --bg: #FAFAFA;
       --surface: #FFFFFF;
-      --surface-alt: #F7F8FA;
-      --ink: #1C2B33;
-      --muted: #5D6C7B;
-      --blue: #0866FF;
-      --blue-tint: #E7F3FF;
-      --deep-blue: #0064E0;
-      --border: #E4E6EB;
-      --outline: #D0D5DD;
-      --shadow: 0 1px 2px rgba(28,43,51,0.05);
+      --surface-alt: #F4F4F5;
+      --ink: #171717;
+      --muted: #666666;
+      --primary: #000000;
+      --primary-hover: #27272A;
+      --border: #EAEAEA;
+      --outline: #E4E4E7;
       --sidebar-w: 224px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; max-width: 100%; overflow-x: clip; }
     body {
-      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      font-family: Pretendard, Geist, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
       font-size: 15.5px;
       font-variant-numeric: tabular-nums;
       background: var(--bg);
@@ -36,6 +34,9 @@
       overflow-x: clip;
       -webkit-font-smoothing: antialiased;
     }
+
+    h1, h2, h3 { color: var(--primary); }
+    button, input { font-family: inherit; font-variant-numeric: inherit; }
 
     /* App Shell */
     .app-shell { display: flex; min-height: 100vh; width: 100%; }
@@ -67,8 +68,8 @@
     .sb-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .sb-brand { font-size: 15px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
     .sb-hide-btn {
-      border: 1px solid var(--outline); background: var(--surface-alt); color: var(--ink);
-      padding: 4px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+      border: 1px solid var(--outline); background: var(--surface); color: var(--ink);
+      padding: 4px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 800; cursor: pointer;
     }
     .sb-expand-btn { padding-inline: 0; }
     .sb-hide-btn:hover { background: var(--bg); }
@@ -78,7 +79,7 @@
     summary.sb-group-title {
       list-style: none; cursor: pointer; padding: 7px 8px; font-size: 11.5px; font-weight: 800;
       color: var(--muted); display: flex; justify-content: space-between; align-items: center;
-      border-radius: 8px; user-select: none;
+      border-radius: 6px; user-select: none;
     }
     summary.sb-group-title::-webkit-details-marker { display: none; }
     summary.sb-group-title:hover { background: var(--surface-alt); color: var(--ink); }
@@ -88,17 +89,21 @@
 
     .nav-item {
       width: 100%; text-align: left; border: 1px solid transparent; background: transparent;
-      color: var(--ink); padding: 9px 10px; border-radius: 8px; font-size: 12.8px; font-weight: 600;
+      color: var(--ink); padding: 9px 10px; border-radius: 6px; font-size: 12.8px; font-weight: 600;
       cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 6px;
       line-height: 1.35; transition: background 0.15s, color 0.15s;
     }
     .nav-item:hover { background: var(--surface-alt); }
-    .nav-item.active, .nav-item.nav-freq {
-      background: var(--blue-tint); color: var(--blue); font-weight: 700;
+    .nav-item.nav-freq {
+      background: var(--surface-alt); color: var(--ink); border-color: var(--outline); font-weight: 700;
     }
     .nav-item.nav-freq:hover { background: var(--bg); }
-    .nav-item.active, .nav-item.nav-freq.active {
-      box-shadow: inset 0 0 0 1px var(--blue);
+    .nav-item.active, .quick-pill.active,
+    body.sidebar-hidden .sb-toggle-btn {
+      background: var(--primary); color: var(--surface); border-color: var(--primary);
+    }
+    .nav-item.active:hover, .quick-pill.active:hover, body.sidebar-hidden .sb-toggle-btn:hover {
+      background: var(--primary-hover); border-color: var(--primary-hover);
     }
     a.nav-item { text-decoration: none; }
 
@@ -121,24 +126,23 @@
     }
     .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .sb-toggle-btn {
-      border: 1.5px solid var(--outline); background: #FFFFFF; color: var(--ink);
-      padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 800;
+      border: 1px solid var(--outline); background: var(--surface); color: var(--ink);
+      padding: 6px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 800;
       cursor: pointer; white-space: nowrap;
     }
     .sb-toggle-btn:hover { background: var(--surface-alt); border-color: var(--ink); }
-    body.sidebar-hidden .sb-toggle-btn { background: var(--blue-tint); color: var(--blue); }
     .topbar-title {
       font-size: 14px; font-weight: 800; color: var(--ink);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .topbar-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .quick-pill {
-      border: 1px solid var(--border); background: var(--surface-alt); color: var(--muted);
-      padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+      border: 1px solid var(--outline); background: var(--surface); color: var(--ink);
+      padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .quick-pill:hover { background: var(--blue-tint); color: var(--blue); border-color: var(--border); }
+    .quick-pill:not(.active):hover { background: var(--bg); color: var(--primary); }
 
-    .drawer-backdrop { display: none; position: fixed; inset: 0; z-index: 55; background: rgba(9, 26, 43, 0.48); }
+    .drawer-backdrop { display: none; position: fixed; inset: 0; z-index: 55; background: rgb(0 0 0 / 48%); }
 
     .main-col {
       width: 100%; max-width: 1220px; margin: 0 auto;
@@ -150,14 +154,14 @@
     /* Readability-First Callout & Guide Boxes */
     .guide-box {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 16px 20px; margin-bottom: 20px;
+      border-radius: 8px; padding: 16px 20px; margin-bottom: 20px;
     }
     .kicker {
       display: inline-block; font-size: 11px; font-weight: 800;
       padding: 2px 9px; border-radius: 6px; margin-bottom: 7px;
-      background: var(--blue-tint); color: var(--deep-blue);
+      background: var(--surface-alt); color: var(--ink); border: 1px solid var(--outline);
     }
-    .guide-lead { font-size: 15.5px; font-weight: 800; color: var(--ink); margin-bottom: 8px; max-width: 66ch; }
+    .guide-lead { font-size: 15.5px; font-weight: 800; margin-bottom: 8px; max-width: 66ch; }
     .clean-list { margin: 0; padding-left: 19px; font-size: 13.8px; color: var(--ink); max-width: 66ch; }
     .clean-list li { margin-bottom: 12px; }
     .clean-list li:last-child { margin-bottom: 0; }
@@ -169,15 +173,14 @@
     .home-overview .guide-box { margin-bottom: 0; padding: 24px; }
     .hero-card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 24px;
-      box-shadow: var(--shadow);
+      border-radius: 8px; padding: 24px;
     }
-    .hero-card h1 { font-size: 26px; font-weight: 750; line-height: 36px; letter-spacing: -0.02em; }
+    .hero-card h1 { font-size: 24px; font-weight: 700; line-height: 34px; letter-spacing: -0.02em; }
     .hero-sub { color: var(--muted); max-width: 66ch; margin: 8px 0 1.35em; }
     .hero-stats { display: flex; flex-wrap: wrap; gap: 8px; }
     .hstat {
-      background: var(--blue-tint); color: var(--deep-blue);
-      border-radius: 8px; padding: 4px 12px; font-size: 13px; font-weight: 700;
+      background: var(--surface-alt); color: var(--ink); border: 1px solid var(--outline);
+      border-radius: 6px; padding: 4px 12px; font-size: 13px; font-weight: 700;
     }
 
     .biz-grid {
@@ -185,80 +188,78 @@
       gap: 16px; margin-bottom: 24px;
     }
     .biz-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 24px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 11px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 24px; display: flex; flex-direction: column; gap: 11px;
     }
-    .biz-card h2 { font-size: 20px; font-weight: 700; color: var(--ink); line-height: 28px; letter-spacing: -0.015em; }
+    .biz-card h2 { font-size: 18px; font-weight: 650; line-height: 26px; letter-spacing: -0.015em; }
     .biz-card p { color: var(--muted); max-width: 66ch; }
     .biz-acts { display: flex; flex-wrap: wrap; gap: 7px; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border); }
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      text-decoration: none; border: 1px solid var(--outline); background: #FFFFFF; color: var(--ink);
-      padding: 8px 13px; border-radius: 8px; font-size: 12.8px; font-weight: 800; cursor: pointer;
+      text-decoration: none; border: 1px solid var(--outline); background: var(--surface); color: var(--ink);
+      padding: 8px 13px; border-radius: 6px; font-size: 12.8px; font-weight: 800; cursor: pointer;
     }
     .btn:hover { background: var(--surface-alt); }
-    .btn-primary { background: var(--blue); color: var(--surface); border-color: var(--blue); }
-    .btn-primary:hover { background: var(--deep-blue); border-color: var(--deep-blue); }
-    :is(button, a, summary, input):focus-visible { outline: 2px solid var(--deep-blue); outline-offset: 2px; }
+    .btn-primary { background: var(--primary); color: var(--surface); border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    :is(button, a, summary, input):focus-visible { outline: 2px solid var(--primary-hover); outline-offset: 2px; }
 
     /* Embedded Live Site Stage */
     .stage-bar {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--shadow);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 14px 16px; margin-bottom: 14px;
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
     }
-    .stage-info h2 { font-size: 18px; color: var(--ink); margin-bottom: 2px; }
+    .stage-info h2 { font-size: 18px; margin-bottom: 2px; }
     .stage-info p { font-size: 13px; color: var(--muted); max-width: 62ch; }
     .stage-tools { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
 
     .frame-shell {
-      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px;
-      overflow: hidden; box-shadow: var(--shadow);
+      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px;
+      overflow: hidden;
       display: flex; justify-content: center; padding: 0;
     }
     .frame-shell.mob-mode { padding: 18px 12px; }
     .live-frame {
-      width: 100%; height: 76vh; min-height: 580px; border: none; background: #FFFFFF; display: block;
+      width: 100%; height: 76vh; min-height: 580px; border: none; background: var(--surface); display: block;
       transition: width 0.2s ease;
     }
     .frame-shell.mob-mode .live-frame {
-      width: 410px; max-width: 100%; border-radius: 12px; box-shadow: var(--shadow);
+      width: 410px; max-width: 100%; border-radius: 8px;
     }
 
     /* Cards & Checklist */
     .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 20px 22px; box-shadow: var(--shadow); margin-bottom: 16px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 20px 22px; margin-bottom: 16px;
     }
-    .card h3 { font-size: 16.5px; color: var(--ink); margin-bottom: 10px; }
+    .card h3 { font-size: 16.5px; margin-bottom: 10px; }
     .chk-item {
       display: flex; align-items: flex-start; gap: 11px; padding: 11px 12px;
-      border: 1px solid var(--border); border-radius: 10px; background: var(--surface-alt);
+      border: 1px solid var(--border); border-radius: 6px; background: var(--surface-alt);
       margin-bottom: 8px; cursor: pointer;
     }
-    .chk-item input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--blue); flex-shrink: 0; cursor: pointer; }
+    .chk-item input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--primary); flex-shrink: 0; cursor: pointer; }
     .chk-item strong { display: block; font-size: 13.8px; color: var(--ink); }
     .chk-item span { display: block; font-size: 12.8px; color: var(--muted); max-width: 64ch; margin-top: 2px; }
 
     #page-standards {
-      background: var(--surface); border-radius: 12px; padding: clamp(16px, 3vw, 32px);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: clamp(16px, 3vw, 32px);
     }
     #page-standards h2 { font-size: 20px; line-height: 28px; margin-bottom: 16px; }
-    #page-standards .btn { border-radius: 9999px; }
-    #page-standards .btn-primary { background: var(--deep-blue); border-color: var(--deep-blue); }
-    #page-standards .btn-primary:hover { background: var(--blue); border-color: var(--blue); }
     .rule-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; }
+    .standards-tracks { margin-bottom: 24px; }
     .rule-card {
-      background: var(--surface-alt); border-radius: 20px; padding: 24px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 24px;
     }
     .rule-num {
       display: inline-flex; min-width: 24px; padding: 2px 8px; align-items: center; justify-content: center;
-      border-radius: 9999px; background: var(--deep-blue); color: #FFFFFF; font-size: 12px; font-weight: 800; margin-bottom: 8px;
+      border-radius: 4px; background: var(--surface-alt); color: var(--ink); border: 1px solid var(--outline); font-size: 12px; font-weight: 800; margin-bottom: 8px;
     }
-    .rule-card h3 { font-size: 14.5px; color: var(--ink); margin-bottom: 6px; }
+    .rule-card h3 { font-size: 15.5px; margin-bottom: 6px; }
     .rule-card p { color: var(--muted); max-width: 66ch; }
-    .rule-card p + p { margin-top: 1.35em; }
+    .rule-card code { font-size: 13px; }
 
     .step-nav {
       display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
@@ -271,7 +272,6 @@
         position: fixed; top: 0; left: 0; bottom: 0;
         width: var(--sidebar-w); padding: 16px 12px 24px;
         visibility: hidden; transform: translateX(-100%);
-        box-shadow: var(--shadow);
       }
       body.sidebar-hidden .sidebar { width: var(--sidebar-w); overflow-y: auto; }
       .sidebar.mob-open { visibility: visible; transform: translateX(0); }
@@ -339,10 +339,10 @@
         <div class="topbar-title" id="topbar-title">01. 통합 홈</div>
       </div>
       <div class="topbar-right">
-        <button type="button" class="quick-pill" onclick="goPage('cosmetics')">화장품</button>
-        <button type="button" class="quick-pill" onclick="goPage('menswear')">남자옷</button>
-        <button type="button" class="quick-pill" onclick="goPage('games')">게임</button>
-        <button type="button" class="quick-pill" onclick="goPage('daily')">데일리</button>
+        <button type="button" class="quick-pill" data-page="cosmetics" onclick="goPage('cosmetics')">화장품</button>
+        <button type="button" class="quick-pill" data-page="menswear" onclick="goPage('menswear')">남자옷</button>
+        <button type="button" class="quick-pill" data-page="games" onclick="goPage('games')">게임</button>
+        <button type="button" class="quick-pill" data-page="daily" onclick="goPage('daily')">데일리</button>
       </div>
     </header>
 
@@ -538,7 +538,7 @@
           <div class="kicker">연속성 유지 체크리스트</div>
           <p class="guide-lead">3개 사업을 헷갈리지 않고 굴리는 주간 체크표입니다. 체크 상태는 이 브라우저에 자동 저장됩니다.</p>
           <ul class="clean-list">
-            <li><strong>완료 현황:</strong> <strong id="rt-prog">0 / 6 완료</strong> (매주 월요일 <code>초기화</code> 버튼으로 새 주차를 시작하세요.)</li>
+            <li><strong>완료 현황:</strong> <strong id="rt-prog" class="hstat">0 / 6 완료</strong> (매주 월요일 <code>초기화</code> 버튼으로 새 주차를 시작하세요.)</li>
           </ul>
         </div>
 
@@ -582,6 +582,17 @@
 
       <!-- PAGE 07: READABILITY AND DESIGN STANDARDS -->
       <section id="page-standards" class="page">
+        <h2>화면 디자인 기준</h2>
+        <div class="standards-tracks rule-grid">
+          <div class="rule-card">
+            <h3>운영판 · Vercel 스위스 모노크롬</h3>
+            <p>허브, 콘솔, 보고서는 <code>DESIGN.md</code>를 따릅니다. 옅은 회색 바탕에 흰 카드와 1px 구분선을 두고, 주요 버튼과 선택된 메뉴는 검은색으로 표시합니다.</p>
+          </div>
+          <div class="rule-card">
+            <h3>쇼케이스 · 프라다 에디토리얼 모노크롬</h3>
+            <p>게임 쇼케이스와 남성복 카탈로그는 <code>DESIGN_PRADA.md</code>를 따릅니다. 흰 바탕에 옅은 회색 진열대와 직각 격자를 써서 작품과 상품을 보여 줍니다.</p>
+          </div>
+        </div>
         <h2>가독성 5원칙</h2>
         <div class="rule-grid">
           <article class="rule-card">
@@ -606,14 +617,8 @@
           </article>
           <article class="rule-card">
             <span class="rule-num">5</span>
-            <h3>줄과 문단 사이를 띄웁니다</h3>
-            <p>본문 행간은 1.85 이상, 문단 사이 여백은 글자 크기의 1.35배 이상으로 둡니다.</p>
-          </article>
-          <article class="rule-card">
-            <span class="rule-num">디자인</span>
-            <h3>메타 스타일</h3>
-            <p>C-1 운영판은 회색 바탕에 흰 카드와 파란 버튼을 씁니다. 자주 쓰거나 선택한 메뉴에는 연파랑 배경을 적용합니다.</p>
-            <p>C-2 보고서는 흰 바탕에 옅은 회색 패널을 올립니다. 패널 모서리는 20px로 하고 주요 버튼은 딥 블루로 표시합니다.</p>
+            <h3>줄과 문단에 여백을 두고 숫자를 정렬합니다</h3>
+            <p>본문 행간은 1.85 이상, 문단 사이 여백은 글자 크기의 1.35배 이상으로 둡니다. 숫자는 같은 폭으로 표시합니다.</p>
           </article>
         </div>
 
@@ -642,7 +647,7 @@ const PAGE_FRAMES = { cosmetics: 'frame-cos', menswear: 'frame-men', games: 'fra
 function goPage(pid, updateHash = true) {
   if (!Object.hasOwn(PAGE_TITLES, pid)) pid = 'home';
   document.querySelectorAll('section.page').forEach(s => s.classList.toggle('active', s.id === 'page-' + pid));
-  document.querySelectorAll('.nav-item[data-page]').forEach(b => {
+  document.querySelectorAll('button[data-page]').forEach(b => {
     const active = b.dataset.page === pid;
     b.classList.toggle('active', active);
     if (active) b.setAttribute('aria-current', 'page');
